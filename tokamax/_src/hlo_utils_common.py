@@ -22,6 +22,10 @@ from jaxlib.mlir import ir
 
 TOKAMAX_NAME: Final[str] = 'tokamax'
 
+PALLAS_TRITON_KEYS: Final[tuple[str, ...]] = (
+    'triton_kernel_call_ffi',
+    '__gpu$xla.gpu.triton',
+)
 PALLAS_TRITON_KEY: Final[str] = (
     'triton_kernel_call_ffi'
     if jax.__version_info__ > (0, 10, 2)

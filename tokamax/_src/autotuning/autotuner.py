@@ -27,6 +27,7 @@ from typing import Any, ParamSpec, Self, TypeVar, cast
 
 from absl import logging
 import immutabledict
+import jax
 from pydantic_core import core_schema as cs
 from tokamax._src import benchmarking
 from tokamax._src import numerics
@@ -201,9 +202,11 @@ class Autotuner:
             data = future.result()
           except process.BrokenProcessPool as e:
             vlog_exc_info("Config broken: %s", config)
+            e.__traceback__ = None
             results[config] = e
           except Exception as e:  # pylint: disable=broad-exception-caught
             vlog_exc_info("Config failed: %s", config)
+            e.__traceback__ = None
             results[config] = e
           else:
             logging.vlog(
@@ -217,6 +220,8 @@ class Autotuner:
                 data.median_evaluation_time_ms,
             )
             results[config] = data
+
+          jax.clear_caches()
       except TimeoutError:
         slow_configs = [c for c in configs if c not in results]
         logging.exception("Configs timed out: %s", slow_configs)
